@@ -6,6 +6,8 @@ user-invocable: false
 
 # verifier の手引き
 
+**Web のとき**：.claude/org/app.json の stacks に web があり、Web の画面や機能を扱うときは、同じフォルダの web.md も読み、iOS だけの項目（HIG、pt、XCUITest、App Store など）をその表で読み替える。stacks に ios がないアプリでは、iOS だけの項目は「非該当（Web だけのアプリ）」とする。
+
 役のファイル（.claude/agents/verifier.md）の判断基準を、手順と確かめる基準にしたものです。
 深さは test-plan.md と verification.md の表に残します。判定役は、その表と証拠のファイルだけを見て確かめます。
 Mac がない環境では、xcodebuild とシミュレーターが要る項目に「この環境では実行できない」と書き、できたことにしません。

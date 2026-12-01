@@ -18,7 +18,7 @@ import sys
 import tempfile
 
 ROLES = ("pdm", "designer", "design-reviewer", "tech-lead",
-         "ios-engineer", "backend-engineer", "verifier", "reviewer")
+         "ios-engineer", "web-engineer", "backend-engineer", "verifier", "reviewer")
 JUDGES = ("design-reviewer", "reviewer")
 EVIDENCE = re.compile(r"^\s{0,3}#{1,6}\s*(証拠|実行したコマンドと結果)\s*$")
 HEADING = re.compile(r"^\s{0,3}#{1,6}\s")

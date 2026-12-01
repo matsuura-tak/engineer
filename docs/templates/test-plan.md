@@ -45,9 +45,10 @@
 ## 5. 動かすコマンドと設定
 受け入れテストは、受け入れテストのフォルダの中の設定だけで動かす（作り手の conftest.py やスキームに左右されないため）。
 - iOS：（app.json の commands.ios_test。test plan は ios/AcceptanceTests/ の中。実行順はランダム、Automatic Screen Capture はオン）
+- Web：（app.json の commands.web_test。設定は web/tests/acceptance/playwright.config.ts。retries は 0、project は chromium、firefox、webkit とスマホの幅、trace は失敗時に残す）
 - バックエンド：（app.json の commands.backend_test。例：`pytest -c backend/tests/acceptance/pytest.ini --rootdir backend/tests/acceptance backend/tests/acceptance`）
 - 判定の実行では再試行を付けない（-retry-tests-on-failure、--reruns）。
-- 揺れの確認：iOS は `-test-iterations 5 -run-tests-until-failure`、バックエンドは同じコマンドを5回。
+- 揺れの確認：iOS は `-test-iterations 5 -run-tests-until-failure`、Web は `--repeat-each=5 --retries=0`、バックエンドは同じコマンドを5回。
 
 ## 6. 探索のチャーター
 影響「大」のリスクごとに1本。G3 で行い、結果は verification.md の8章に書く。

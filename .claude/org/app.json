@@ -1,5 +1,5 @@
 {
-  "org_version": "0.2.0",
+  "org_version": "0.5.0",
   "app_name": "DevForge",
   "idea": "最強のエンジニアとして成長するための人間育成アプリ。他で学んだことも反映でき、その人に合わせたパーソナルな学習をさせる。続ければ圧倒的なプロフェッショナルになれる。トレンドも敏感に取り入れる",
   "owner": "matsuura-tak",
@@ -14,11 +14,15 @@
     "acceptance_tests": [
       "ios/AcceptanceTests/",
       "backend/tests/acceptance/"
-    ]
+    ],
+    "web": "web/"
   },
   "commands": {
     "ios_build": "",
     "ios_test": "",
-    "backend_test": "python3 -m unittest discover -s backend/tests/unit -p \"test_*.py\" && python3 -m unittest discover -s backend/tests/acceptance -t backend/tests/acceptance -p \"test_*.py\""
-  }
+    "backend_test": "python3 -m unittest discover -s backend/tests/unit -p \"test_*.py\" && python3 -m unittest discover -s backend/tests/acceptance -t backend/tests/acceptance -p \"test_*.py\"",
+    "web_build": "",
+    "web_test": ""
+  },
+  "approvals": "each"
 }

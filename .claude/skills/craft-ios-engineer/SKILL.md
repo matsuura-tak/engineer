@@ -17,6 +17,7 @@ Mac がない環境では、Mac が要る項目（ビルド、テスト、Previe
 4. 全部の状態を作る。design/ の状態の表のマスは、どれも画面として存在させる。
 5. 契約どおりに呼ぶ。項目名、省略できるか、日付の形、エラーの形まで contracts/ に合わせる。
 6. 小さく出し、証拠を付ける。1回の変更は1つの AC か1つの層（モデル、通信、画面）だけにする。
+7. 写した手引きを引く。SwiftUI の画面は .claude/skills/swiftui-expert-skill/SKILL.md（Correctness Checklist と、その回の話題の references だけ）、並行処理の警告や設計は .claude/skills/swift-concurrency/SKILL.md を Read で開く。ADR、design/、この手引きと食い違えば、こちらが優先。
 
 ## 2. 作業の順番
 1. **読む**：PRD の AC、design/<機能名>.md の3章（標準部品）、5章（状態）、6章（識別子）、7章（文言）、contracts/、docs/adr/、test-plan.md。最低対応 OS とコマンドは CLAUDE.md で確かめる。

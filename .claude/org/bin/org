@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """ai-org: AI 開発組織をアプリのリポジトリに入れる、そろえる、確かめる。
 
-  org install <dir> --name NAME --idea IDEA --stacks ios,backend [--owner LOGIN] [--force]
+  org install <dir> --name NAME --idea IDEA --stacks ios,web,backend の中から1つ以上
+              [--approvals each|final] [--owner LOGIN] [--force]
   org sync <dir>     組織のファイルをキットの版にそろえる（手で直されたファイルは上書きしない）
   org check <dir>    組織のファイルが lock.json と同じか確かめる（違えば終了コード 1）
   org guard-pr <dir> --changed FILE
@@ -38,16 +39,20 @@ DEFAULT_APP = {
     "app_name": "",
     "idea": "",
     "owner": "matsuura-tak",
+    "approvals": "each",
     "stacks": ["ios", "backend"],
     "paths": {
         "ios": "ios/",
+        "web": "web/",
         "backend": "backend/",
         "design": "design/",
         "contracts": "contracts/",
-        "acceptance_tests": ["ios/AcceptanceTests/", "backend/tests/acceptance/"],
+        "acceptance_tests": ["ios/AcceptanceTests/", "web/tests/acceptance/", "backend/tests/acceptance/"],
     },
-    "commands": {"ios_build": "", "ios_test": "", "backend_test": ""},
+    "commands": {"ios_build": "", "ios_test": "", "web_build": "", "web_test": "", "backend_test": ""},
 }
+# スタックごとの受け入れテストの既定の場所（app.json に足りなければ install で足す）
+STACK_ACCEPTANCE = {"ios": "ios/AcceptanceTests/", "web": "web/tests/acceptance/", "backend": "backend/tests/acceptance/"}
 
 
 class OrgError(Exception):
@@ -208,6 +213,24 @@ def parse_stacks(text):
     return out
 
 
+def fill_stack_defaults(app, stacks):
+    """前の版の app.json にない、承認のモード、スタックの場所とコマンドの欄を足す。書いてある値は変えない。"""
+    if "approvals" not in app:
+        app["approvals"] = DEFAULT_APP["approvals"]
+    for key in ("paths", "commands"):
+        if not isinstance(app.get(key), dict):
+            continue
+        for sub, value in DEFAULT_APP[key].items():
+            if sub not in app[key] and sub != "acceptance_tests":
+                app[key][sub] = copy.deepcopy(value)
+    paths = app.get("paths")
+    if isinstance(paths, dict) and isinstance(paths.get("acceptance_tests"), list):
+        for s in stacks:
+            acc = STACK_ACCEPTANCE.get(s)
+            if acc and acc not in paths["acceptance_tests"]:
+                paths["acceptance_tests"].append(acc)
+
+
 def cmd_install(args):
     root = require_kit()
     target = require_dir(args.target)
@@ -274,11 +297,14 @@ def cmd_install(args):
     for key, value in DEFAULT_APP.items():
         if key not in app:
             app[key] = copy.deepcopy(value)
+    fill_stack_defaults(app, stacks)
     app["org_version"] = version
     app["app_name"] = args.name
     app["idea"] = args.idea
     app["owner"] = owner
     app["stacks"] = stacks
+    if args.approvals:
+        app["approvals"] = args.approvals
     write_json(app_path, app)
 
     # 4. CODEOWNERS（ないときだけ）
@@ -406,8 +432,12 @@ def cmd_sync(args):
     write_json(tpath(target, LOCK_REL), {"org_version": version, "profiles": profiles, "files": dict(sorted(new_lock.items()))})
     app_path = tpath(target, APP_JSON_REL)
     app_note = ""
+    app_filled = False
     try:
         app = read_json(app_path)
+        before = json.dumps(app, sort_keys=True)
+        fill_stack_defaults(app, profiles)
+        app_filled = json.dumps(app, sort_keys=True) != before
         app["org_version"] = version
         write_json(app_path, app)
     except (OSError, ValueError):
@@ -416,6 +446,8 @@ def cmd_sync(args):
     print("ai-org %s → %s にそろえました（%s）。" % (old_version, version, target))
     if new_profiles:
         print("- 新しく入れたスタックの CI: %s（app.json の stacks から）" % ", ".join(new_profiles))
+    if app_filled:
+        print("- %s: 新しい版で増えた、スタックの場所とコマンドの欄を足しました（書いてあった値は変えていません）" % APP_JSON_REL)
     for label, items in (("追加", added), ("更新", updated), ("削除", removed)):
         print("- %s: %d 個%s" % (label, len(items), "".join("\n    " + r for r in items)))
     print("- 変更なし: %d 個" % len(same))
@@ -597,6 +629,8 @@ def main(argv=None):
     p.add_argument("--idea", required=True, help="一言アイデア")
     p.add_argument("--stacks", default="ios,backend", help="カンマ区切り（既定: ios,backend）")
     p.add_argument("--owner", default="matsuura-tak", help="CODEOWNERS に書く GitHub のログイン名")
+    p.add_argument("--approvals", choices=("each", "final"),
+                   help="承認のモード。each は毎回 Takuma が確認、final は最後にまとめて確認（既定: app.json のまま。なければ each）")
     p.add_argument("--force", action="store_true", help="中身の違う既存ファイルを上書きする")
     p = sub.add_parser("sync", help="組織のファイルをキットの版にそろえる")
     p.add_argument("target")

@@ -6,6 +6,8 @@ user-invocable: false
 
 # tech-lead の手引き
 
+**Web のとき**：.claude/org/app.json の stacks に web があり、Web の画面や機能を扱うときは、同じフォルダの web.md も読み、iOS だけの項目（HIG、pt、XCUITest、App Store など）をその表で読み替える。stacks に ios がないアプリでは、iOS だけの項目は「非該当（Web だけのアプリ）」とする。
+
 役のファイル（.claude/agents/tech-lead.md）の判断基準を、手順と確かめる基準にしたものです。
 設計の跡は、技術設計メモ（docs/adr/features/F.md）、contracts/、docs/adr/ に残します。reviewer はそれだけを見て判定します。
 以下、機能名を F、契約のフォルダ（app.json の paths.contracts）を contracts/、iOS のフォルダ（paths.ios）を ios/ と書きます。

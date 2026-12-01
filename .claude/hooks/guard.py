@@ -34,6 +34,7 @@ LABELS = {
     "design-reviewer": "design-reviewer（デザインレビュアー）",
     "tech-lead": "tech-lead（テックリード）",
     "ios-engineer": "ios-engineer（iOSエンジニア）",
+    "web-engineer": "web-engineer（Webエンジニア）",
     "backend-engineer": "backend-engineer（バックエンドエンジニア）",
     "verifier": "verifier（検証担当）",
     "reviewer": "reviewer（レビュアー）",
@@ -45,7 +46,9 @@ PROTECTED = (".claude/", ".github/", ".git/", ".mcp.json")
 PROTECTED_PARTS = (".claude", ".github", ".git")
 INSTRUCTION_NAMES = ("claude.md", "claude.local.md", "agents.md")
 TECH_LEAD_ROOT_FILES = (".gitignore", "README.md", "Makefile", "Gemfile", "Gemfile.lock", ".tool-versions",
-                        ".editorconfig", ".swiftlint.yml", ".swiftformat", "fastlane/")
+                        ".editorconfig", ".swiftlint.yml", ".swiftformat", "fastlane/", ".nvmrc", ".node-version")
+# スタックごとの実装の役。app.json の stacks にないスタックの役は呼べない
+STACK_ROLES = {"ios-engineer": "ios", "web-engineer": "web", "backend-engineer": "backend"}
 SECRET_NAMES = (".env", ".env.*", "*.p8", "*.p12", "*.pem", "*.key",
                 "*.mobileprovision", "*.provisionprofile", "*.keystore", "*.jks")
 GLOB_CHARS = "*?["
@@ -109,6 +112,7 @@ def role_rules(app):
         "design-reviewer": ([], []),
         "tech-lead": ([d("contracts"), "docs/adr/", "CLAUDE.md"] + list(TECH_LEAD_ROOT_FILES), []),
         "ios-engineer": ([d("ios")], acc),
+        "web-engineer": ([d("web")], acc),
         "backend-engineer": ([d("backend")], acc),
         "verifier": (acc + ["docs/verification/"], []),
         "reviewer": ([], []),
@@ -289,6 +293,24 @@ def check_edit(data):
     reason = judge(role, rel, role_rules(app))
     if reason:
         deny(reason)
+    check_delegated_approval(app, rel, tool_input)
+
+
+DELEGATED = "委任による承認"
+
+
+def check_delegated_approval(app, rel, tool_input):
+    """approvals が "final" でないのに、指揮役が Takuma の代わりに承認した記録を書くのを止める。"""
+    if app.get("approvals") == "final" or not rel.startswith("docs/approvals/"):
+        return
+    text = "".join(str(tool_input.get(k) or "") for k in ("content", "new_string", "new_source"))
+    for edit in tool_input.get("edits") or []:
+        if isinstance(edit, dict):
+            text += str(edit.get("new_string") or "")
+    if DELEGATED in text:
+        deny("このアプリの承認のモードは each（毎回 Takuma が確認）なので、" + DELEGATED + "は書けません。"
+             "Takuma に承認を頼み、返事をそのまま引用して残してください。"
+             "まかせるモードにするかは Takuma が .claude/org/app.json の approvals で決めます。")
 
 
 # ---------- Bash（できる範囲の確認） ----------
@@ -701,6 +723,7 @@ def check_agent(data):
         deny(kind + " などの汎用エージェントには作業させません。組織の役の名前を subagent_type に入れて呼んでください。")
     if kind not in AGENT_ROLES:
         return
+    check_stack(data, kind)
     raw = tool_input.get("model")
     model = str(raw).strip().lower() if raw not in (None, "") else ""
     try:
@@ -730,6 +753,22 @@ def check_agent(data):
         deny(kind + " は fable で動く役ですが、" + why + 'model: "opus" を付けて呼び直してください'
              "（fable のままだと 429 で何時間も待ち続けることがあります。opus 以外は渡せません）。"
              "fable が使えるようになったら、ガードが model を外すように知らせます。")
+
+
+def check_stack(data, kind):
+    """ios-engineer などの実装の役は、app.json の stacks にそのスタックがあるときだけ呼べる。"""
+    stack = STACK_ROLES.get(kind)
+    root = project_root(data)
+    if not stack or not root:
+        return
+    try:
+        stacks = load_app(root).get("stacks")
+    except (OSError, ValueError):
+        return  # app.json が読めないときは、書き込みのガードに任せる
+    if isinstance(stacks, list) and stack not in stacks:
+        deny(kind + " は " + stack + " の役ですが、このアプリのスタック（.claude/org/app.json の stacks: "
+             + ", ".join(str(x) for x in stacks) + "）に " + stack + " がありません。"
+             "スタックに合う役に任せるか、スタックを足すなら Takuma に app.json の変更を頼んでください。")
 
 
 def check_send_message(data):

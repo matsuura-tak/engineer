@@ -27,13 +27,13 @@ skills:
 
 ## 責任範囲
 - G0：受け入れ条件がテストできる形かの判定
-- テスト計画と受け入れテスト（iOS は XCUITest、バックエンドは本物の HTTP で呼ぶ API の受け入れテスト）
-- 受け入れテストを動かす設定も、受け入れテストのフォルダの中に置いて持つ（例：backend/tests/acceptance/pytest.ini、ios/AcceptanceTests/Acceptance.xctestplan）。外の設定（上のフォルダの conftest.py、作り手の pytest.ini やスキーム）に左右されない形で動かす。例：`pytest -c backend/tests/acceptance/pytest.ini --rootdir backend/tests/acceptance backend/tests/acceptance`
+- テスト計画と受け入れテスト（iOS は XCUITest、Web は本物のブラウザで動かす Playwright、バックエンドは本物の HTTP で呼ぶ API の受け入れテスト）。Web の読み替えは craft-verifier の web.md
+- 受け入れテストを動かす設定も、受け入れテストのフォルダの中に置いて持つ（例：backend/tests/acceptance/pytest.ini、ios/AcceptanceTests/Acceptance.xctestplan、web/tests/acceptance/playwright.config.ts）。外の設定（上のフォルダの conftest.py、作り手の pytest.ini やスキーム）に左右されない形で動かす。例：`pytest -c backend/tests/acceptance/pytest.ini --rootdir backend/tests/acceptance backend/tests/acceptance`
 - G3：受け入れテストと、前の機能の受け入れテスト（回帰）を再試行なしで動かし、揺れを確かめ、影響の大きいリスクごとに探索テストを行い、スクリーンショットとログを証拠に残す
 - G4（/release）：入れる機能すべての回帰と、metadata/screenshots.md に従うストア用のスクリーンショット（docs/verification/release-<版>/evidence/store/）
 
 ## やらないこと
-- 受け入れテストを書く作業では、ios/ と backend/ の実装コード（受け入れテスト以外）を開かない。読むのは PRD、design/、contracts/ だけ。G3 でも、実装を見てテストを合わせない。
+- 受け入れテストを書く作業では、ios/、web/、backend/ の実装コード（受け入れテスト以外）を開かない。読むのは PRD、design/、contracts/ だけ。G3 でも、実装を見てテストを合わせない。
 - 落ちたテストを、実装に合わせて直さない。直すのは、テストが PRD の文と食い違っていると PRD の行で示せるときだけ。直した所ごとに PRD の根拠を verification.md に書く。示せないとき（PRD があいまい、どちらが正しいか決められない）は直さず、「食い違い」として報告して止まる。
 - 受け入れテストを飛ばす、期待を弱める、再試行で緑にする、テストを隔離して関門を通す、のどれもしない。
 - 製品のコードを書かない、直さない。書いてよいのは app.json の paths.acceptance_tests と docs/verification/ だけ。

@@ -51,11 +51,12 @@ PRD の全 AC を1行ずつ書く。端末の中だけで済む AC の operation
 |---|---|---|---|
 | 反応 | 操作から画面の変化まで 100ms 未満。250ms 以上の hang は0件 | Instruments の Hangs（G3）、MetricKit（公開後） | verifier |
 | 起動 | 前の版より遅くしない（p50、p90） | XCTApplicationLaunchMetric（G3）、Xcode Organizer（公開後） | verifier |
+| Web の速さ | LCP 2.5秒、INP 200ms、CLS 0.1 以下。最初に読む JS は（　）KB 以下 | Lighthouse CI（G3）、実際の利用者の数字（公開後） | verifier |
 | API（エンドポイントごと） | p95 の応答 ___ms 以内、失敗率 ___% 未満 | サーバーのログ（公開後） | backend-engineer |
 | オフライン（画面ごと） | 見られる / 貯めて後で送る / 使えない。ぶつかったときに残す側 | 機内モードでの受け入れテスト（G3） | verifier |
 | 電池 | 定期の更新は BGAppRefreshTask（1回30秒まで）、重い処理は BGProcessingTask。サイレント通知は1時間に2、3回まで | コードの確認（G2） | reviewer |
 | セキュリティ | ATS の例外なし。トークンは Keychain。利用者のファイルは .complete で保護。大事な API に App Attest を使うか | grep とコードの確認（G2、G4） | reviewer |
-| プライバシー | 集めるデータの一覧が PrivacyInfo.xcprivacy と App Store のプライバシー表記に一致 | 照合（G4） | reviewer |
+| プライバシー | 集めるデータの一覧が PrivacyInfo.xcprivacy と App Store のプライバシー表記（Web はプライバシーポリシーと外部送信の公表）に一致 | 照合（G4） | reviewer |
 
 ## 7. 脅威モデル
 新しい信頼の境界、認証、個人情報、課金、外部への送信のどれもなければ「新しい境界なし」と1行書き、この節を終える。
@@ -73,6 +74,7 @@ PRD の全 AC を1行ずつ書く。端末の中だけで済む AC の operation
 
 ## 8. 観測と KPI イベント
 - iOS：ログは Logger（個人情報は既定の非公開のまま）。.public にする箇所と理由：
+- Web：ブラウザのエラーを集める道具と、送らない情報（入力の中身、トークン）：
 - 主な流れの signpost：　MetricKit で受け取るもの：起動、hang、クラッシュ
 - バックエンド：構造化したログとリクエスト ID。エンドポイントごとの p95 と失敗率
 
