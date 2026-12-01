@@ -6,9 +6,11 @@ user-invocable: false
 
 # reviewer の手引き
 
+**Web のとき**：.claude/org/app.json の stacks に web があり、Web の画面や機能を扱うときは、同じフォルダの web.md も読み、iOS だけの項目（HIG、pt、XCUITest、App Store など）をその表で読み替える。stacks に ios がないアプリでは、iOS だけの項目は「非該当（Web だけのアプリ）」とする。
+
 役のファイル（.claude/agents/reviewer.md）の判断基準を、観点ごとの手順と確かめる基準にしたものです。
 共通の 1、2、4、5、6 と、指示書で指定された観点の 3 の節を使います。5 の表は報告の「## 証拠」に入れます。
-以下、指示書にある比べる元のコミットを BASE と書きます。フォルダは app.json の paths に従います（既定は ios/、backend/、contracts/。受け入れテストは ios/AcceptanceTests/ と backend/tests/acceptance/）。
+以下、指示書にある比べる元のコミットを BASE と書きます。フォルダは app.json の paths に従います（既定は ios/、web/、backend/、contracts/。受け入れテストは ios/AcceptanceTests/、web/tests/acceptance/、backend/tests/acceptance/）。
 
 ## 1. 原則
 - 証拠は出す側が示す。「動く」「安全」は、自分で動かしたコマンドの出力か、開いて引用した規則の文で裏付ける。作り手の報告の文は証拠にしない。
@@ -66,7 +68,7 @@ user-invocable: false
 9. 海外の事業者（AI など）への個人データの送信（個人情報保護法28条）と、SDK などによる外部送信（電気通信事業法の外部送信規律）は「要確認」として Takuma に上げる。
 
 ### 審査（G5）
-ガイドラインと最新の要件のページを開き、項目ごとに「番号、引用した文、証拠（画面、ファイル、App Store Connect の下書き）、結果」の表を作る。
+見落とし探しに .claude/skills/app-store-review/SKILL.md と、該当する rules/ だけを Read で開く（iOS のとき）。判定の根拠には使わない。ガイドラインと最新の要件のページを開き、項目ごとに「番号、引用した文、証拠（画面、ファイル、App Store Connect の下書き）、結果」の表を作る。
 - 2.1(a)：仮の文言と空の URL がない。実機で確かめた記録がある。デモアカウントがあり、本番のバックエンドが動いている。2.1(b)：課金が見えて動く。
 - 2.3、2.3.1：説明、スクリーンショット、プライバシー表記が実物どおり。審査メモに新機能を具体的に書いた。隠し機能がない。
 - 2.5.1：公開 API だけ。3.1.1：デジタルの機能の解放はアプリ内課金。4.8：他社のログインを主に使うなら、条件を満たす別のログインもある。

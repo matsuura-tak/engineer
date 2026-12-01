@@ -13,7 +13,7 @@ import os
 import sys
 
 ROLES = ("pdm", "designer", "design-reviewer", "tech-lead",
-         "ios-engineer", "backend-engineer", "verifier", "reviewer")
+         "ios-engineer", "web-engineer", "backend-engineer", "verifier", "reviewer")
 MAX_LINES = 10
 
 
@@ -86,6 +86,15 @@ def fable_line():
         return ["- fable が使えるか確かめられませんでした。fable の役は、ガードの指示どおりの model で呼びます。"]
 
 
+def approvals_line(app):
+    """承認のモード（app.json の approvals）。final 以外の値と、読めないときは each（毎回確認）。"""
+    if (app or {}).get("approvals") == "final":
+        return ("- 承認のモードは final（まかせる）です。G0 の承認と裁定は指揮役が代わりに行って記録し、"
+                "G3 を通った機能は ai-org/batch にまとめます。Takuma の確認は、まとめの PR で最後に1回です"
+                "（/feature の「まかせるモード」）。")
+    return "- 承認のモードは each（毎回確認）です。G0 の承認と main へのマージは、機能ごとに Takuma に頼みます。"
+
+
 def build(data):
     root = os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or os.getcwd()
     app = read_json(os.path.join(root, ".claude", "org", "app.json"))
@@ -99,10 +108,11 @@ def build(data):
     out = [
         head + " このリポジトリ（" + str(name) + "）は AI だけの開発組織で動きます。人間は Takuma だけです。",
         "- メインセッションのあなたは指揮役です。PRD、デザイン、契約、コード、テストは書かず、役のサブエージェントに1体ずつ任せます。",
-        "- 機能は Takuma が /feature で始めます（リリースは /release、振り返りは /retro）。頼まれたらそのコマンドを案内してください。",
+        "- 機能は Takuma が /feature で始めます（小さい直しは /fix、リリースは /release、振り返りは /retro）。頼まれたらそのコマンドを案内してください。",
         "- 決まりは .claude/rules/org.md、関門は docs/org/gates.md。書き込みは役ごとにフックが止めます。",
     ]
     out.extend(fable_line())
+    out.append(approvals_line(app))
     if app is None:
         out.append("- 注意：.claude/org/app.json が読めないため、ファイルの書き込みはすべて止まります。Takuma に知らせてください。")
     changed = drifted(root)

@@ -12,17 +12,19 @@ Agent だけは別の行で登録し、timeout を40秒にしています（fabl
 | 指揮役（メインセッション） | docs/progress.md、docs/reviews/、docs/approvals/ |
 | pdm | docs/prd/、docs/support/、metadata/ |
 | designer | app.json の paths.design |
-| tech-lead | paths.contracts、docs/adr/、CLAUDE.md、ルートの設定ファイル（.gitignore、README.md、Makefile、Gemfile、.tool-versions、.editorconfig、.swiftlint.yml、fastlane/） |
+| tech-lead | paths.contracts、docs/adr/、CLAUDE.md、ルートの設定ファイル（.gitignore、README.md、Makefile、Gemfile、.tool-versions、.editorconfig、.swiftlint.yml、fastlane/、.nvmrc、.node-version） |
 | ios-engineer | paths.ios（受け入れテストを除く） |
+| web-engineer | paths.web（受け入れテストを除く） |
 | backend-engineer | paths.backend（受け入れテストを除く） |
 | verifier | paths.acceptance_tests、docs/verification/ |
 | design-reviewer、reviewer | なし（読み取り専用） |
 
-- 役は入力の agent_type（役割ファイルの name）で決めます。agent_type も agent_id もなければメインセッションなので指揮役です。8つの役以外（general-purpose、Explore、agent_type のないサブエージェントなど）は何も書けません。
+- 役は入力の agent_type（役割ファイルの name）で決めます。agent_type も agent_id もなければメインセッションなので指揮役です。9つの役以外（general-purpose、Explore、agent_type のないサブエージェントなど）は何も書けません。
 - 全員：.claude、.github、.git（下のフォルダの中にあるものも）、.mcp.json、秘密情報（.env*、*.p8、*.p12、*.pem、*.key、*.mobileprovision など）は書けません。
 - 全員：エージェントへの指示として自動で読み込まれるファイル（どこにある CLAUDE.md、CLAUDE.local.md、AGENTS.md も）は書けません。例外はリポジトリ直下の CLAUDE.md（tech-lead）だけです。作り手が判定役への指示を仕込めないようにするためです。
 - 全員：受け入れテストのフォルダより上にある conftest.py は書けません（受け入れテストの動きを変えられるため）。
 - プロジェクトの外には書けません。例外はスクラッチパッドと、指揮役のプランモードの計画ファイル（~/.claude/plans/*.md）です。大文字と小文字だけが違うパス（macOS では同じ場所）はプロジェクトの中として扱います。
+- docs/approvals/ に「委任による承認」と書くのは、app.json の approvals が "final"（まかせるモード）のときだけです。each のときに指揮役が Takuma の代わりに承認を書くのを止めます（Edit、Write、MultiEdit の中身を見ます。Bash の書き込みは見えません）。
 - Edit と Write は、迷ったら止めます。app.json が読めない、入力が読めない、中でエラーが出た、のどれでも止めます。
 - guard.sh は、python3 が動かない、guard.py が落ちた、というときも止める側に倒すための入口です（Claude Code は exit 2 以外では止めないため）。
 
@@ -39,6 +41,7 @@ Agent だけは別の行で登録し、timeout を40秒にしています（fabl
 
 ### Agent、SendMessage、Skill、PowerShell、MCP
 - Agent：subagent_type がない、isolation: worktree、汎用エージェント（general-purpose、claude、fork）、組織の役に model を渡す、のどれかなら止めます。model を渡すと役割ファイルのモデルが上書きされ、worktree では書き込みがすべて .claude/ の下になるためです。役の名前は大文字小文字を区別しません（Claude Code は PDM でも pdm の役を動かすため）。
+  - ios-engineer、web-engineer、backend-engineer は、app.json の stacks にそれぞれ ios、web、backend があるときだけ呼べます（スタックにない役が、使わないフォルダを作り始めないため）。app.json が読めないときは通し、書き込みのガードに任せます。
   - 例外は fable の役（役割ファイルが model: fable の役。いまは pdm、designer、verifier、reviewer）です。呼ぶたびに fable_status.py の結果（古ければ確かめ直す）を見て、fable が使えるなら model があると止め、それ以外（上限、確かめられない）なら model: "opus" がないと止めます。opus 以外の model は、どちらのときも止めます。
   - 「使える」の結果があっても model: "opus" で呼ばれたら、その場で確かめ直し、上限なら通します（止めた役を opus で呼び直せるように）。
   - fable_status.py が読めない、確かめの途中で失敗した、というときも、opus なら通します。

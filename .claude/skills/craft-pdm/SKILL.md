@@ -6,6 +6,8 @@ user-invocable: false
 
 # pdm の手順とチェックリスト
 
+**Web のとき**：.claude/org/app.json の stacks に web があり、Web の画面や機能を扱うときは、同じフォルダの web.md も読み、iOS だけの項目（HIG、pt、XCUITest、App Store など）をその表で読み替える。stacks に ios がないアプリでは、iOS だけの項目は「非該当（Web だけのアプリ）」とする。
+
 PdM の深さは、調べた根拠、確かめ方、作る前に決めた線で見える形にする。以下、機能名を F と書く。
 
 ## 原則
